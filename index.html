@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giá Vàng Bạc</title>
+  <meta name="description" content="Bản static HTML/CSS/JS mô phỏng trang Giá Vàng Bạc để deploy lên GitHub Pages." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <div class="hero__copy">
+        <p class="eyebrow">World Spot (Binance)</p>
+        <h1>Giá vàng & bạc theo thời gian thực</h1>
+        <p class="subtext">PAXG/USDT cho vàng và XAGUSDT cho bạc. Giao diện static, chạy được trên GitHub Pages.</p>
+      </div>
+      <div class="hero__actions">
+        <button id="refreshAllBtn" class="btn btn--primary" type="button">Refresh</button>
+        <label class="switch">
+          <input id="autoRefreshToggle" type="checkbox" checked>
+          <span>Auto Refresh</span>
+        </label>
+      </div>
+    </header>
+
+    <section class="spot-grid">
+      <article class="spot-card" data-symbol-card="gold">
+        <div class="spot-card__head">
+          <div>
+            <p class="label">VÀNG THẾ GIỚI (XAU)</p>
+            <h2>PAXG / USDT</h2>
+            <p class="muted">USD / Ounce</p>
+          </div>
+          <span class="badge">Spot</span>
+        </div>
+
+        <div class="spot-price" id="goldPrice">—</div>
+        <div class="spot-change" id="goldChange">→ — so với 24h</div>
+
+        <div class="spot-stats">
+          <div class="stat">
+            <span>Low</span>
+            <strong id="goldLow">—</strong>
+          </div>
+          <div class="stat">
+            <span>High</span>
+            <strong id="goldHigh">—</strong>
+          </div>
+          <div class="stat">
+            <span>Updated</span>
+            <strong id="goldUpdated">—</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="spot-card" data-symbol-card="silver">
+        <div class="spot-card__head">
+          <div>
+            <p class="label">BẠC THẾ GIỚI (XAG)</p>
+            <h2>XAGUSDT</h2>
+            <p class="muted">USD / Ounce</p>
+          </div>
+          <span class="badge badge--alt">Futures</span>
+        </div>
+
+        <div class="spot-price" id="silverPrice">—</div>
+        <div class="spot-change" id="silverChange">→ — so với 24h</div>
+
+        <div class="spot-stats">
+          <div class="stat">
+            <span>Low</span>
+            <strong id="silverLow">—</strong>
+          </div>
+          <div class="stat">
+            <span>High</span>
+            <strong id="silverHigh">—</strong>
+          </div>
+          <div class="stat">
+            <span>Updated</span>
+            <strong id="silverUpdated">—</strong>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="dashboard">
+      <div class="dashboard__head">
+        <div>
+          <p class="eyebrow">BTMC Price Dashboard</p>
+          <h2>Bảng giá vàng bạc</h2>
+          <p class="subtext">Bản static có toolbar, filter, sort, cột hiển thị và phân trang.</p>
+        </div>
+        <div class="dashboard__status" id="tableStatus">Đang tải dữ liệu mẫu...</div>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar__row">
+          <div class="segmented" role="tablist" aria-label="Chế độ bảng">
+            <button class="segmented__btn is-active" data-mode="latest" type="button">Mới nhất</button>
+            <button class="segmented__btn" data-mode="history" type="button">Lịch sử</button>
+          </div>
+
+          <div class="segmented" role="tablist" aria-label="Loại kim loại">
+            <button class="segmented__btn is-active" data-type="all" type="button">Tất cả</button>
+            <button class="segmented__btn" data-type="gold" type="button">Vàng</button>
+            <button class="segmented__btn" data-type="silver" type="button">Bạc</button>
+          </div>
+        </div>
+
+        <div class="toolbar__row toolbar__row--controls">
+          <label>
+            <span>Sắp xếp</span>
+            <select id="sortSelect">
+              <option value="updated_desc">Cập nhật: mới → cũ</option>
+              <option value="updated_asc">Cập nhật: cũ → mới</option>
+              <option value="buy_desc">Mua: cao → thấp</option>
+              <option value="buy_asc">Mua: thấp → cao</option>
+              <option value="sell_desc">Bán: cao → thấp</option>
+              <option value="sell_asc">Bán: thấp → cao</option>
+              <option value="name_asc">Tên: A → Z</option>
+              <option value="name_desc">Tên: Z → A</option>
+            </select>
+          </label>
+
+          <label>
+            <span>Hiển thị</span>
+            <select id="pageSizeSelect">
+              <option value="25">25 / trang</option>
+              <option value="50">50 / trang</option>
+              <option value="100">100 / trang</option>
+              <option value="200">200 / trang</option>
+              <option value="500">500 / trang</option>
+              <option value="all">All</option>
+            </select>
+          </label>
+
+          <details class="column-menu">
+            <summary>Columns</summary>
+            <div class="column-menu__content" id="columnToggles"></div>
+          </details>
+
+          <button id="resetFiltersBtn" class="btn btn--ghost" type="button">Reset</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="price-table">
+          <thead>
+            <tr id="tableHeadRow"></tr>
+          </thead>
+          <tbody id="tableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="pagination">
+        <button id="prevBtn" class="btn btn--ghost" type="button">Prev</button>
+        <div id="pageInfo">—</div>
+        <button id="nextBtn" class="btn btn--ghost" type="button">Next</button>
+      </div>
+    </section>
+
+    <section class="notes">
+      <h3>Lưu ý triển khai</h3>
+      <ul>
+        <li>GitHub Pages chỉ chạy file tĩnh HTML/CSS/JS, không chạy PHP.</li>
+        <li>File này đã được chuyển thành <code>index.html</code> để đưa lên GitHub.</li>
+        <li>Phần dữ liệu BTMC hiện là dữ liệu mẫu. Bạn có thể thay bằng JSON/API thật trong <code>script.js</code>.</li>
+      </ul>
+    </section>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
